@@ -1,35 +1,43 @@
-//! # Multisig Governance Error Codes
-//!
-//! Every variant maps to a stable `u32` status code so off-chain callers can
-//! branch on the numeric code without coupling to a specific SDK build.
-//!
-//! **Never renumber an existing variant** once the contract is deployed.
-
 use soroban_sdk::contracterror;
 
-/// Errors surfaced by the `multisig-governance` contract.
 #[contracterror]
 #[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
 pub enum Error {
-    /// The contract must be initialised before this operation.
+    /// Contract has not been initialized.
     NotInitialized = 1,
-    /// `initialize` has already been called.
+    /// Contract has already been initialized.
     AlreadyInitialized = 2,
-    /// The caller is not among the configured signers.
-    Unauthorized = 3,
-    /// The referenced proposal does not exist.
-    NotFound = 4,
-    /// The proposal has already been executed.
-    AlreadyExecuted = 5,
-    /// Execution attempted outside the 48–96 h window after proposal creation.
-    ExecutionWindow = 6,
-    /// The proposal has not yet collected enough signer approvals.
-    ThresholdNotMet = 7,
-    /// A signer has already approved this proposal.
-    AlreadyApproved = 8,
-    /// The signer list is empty or the threshold is invalid (0 or > signers).
-    InvalidConfig = 9,
-    /// Proposal action payload is invalid (e.g. fee_bps > 10 000).
-    InvalidAction = 10,
+    /// Caller is not a registered signer.
+    NotSigner = 3,
+    /// Caller has already approved this proposal.
+    AlreadyApproved = 4,
+    /// Proposal does not exist.
+    ProposalNotFound = 5,
+    /// Proposal has already been executed.
+    AlreadyExecuted = 6,
+    /// Proposal has expired (past its expiry timestamp).
+    ProposalExpired = 7,
+    /// Timelock has not elapsed yet; proposal cannot be executed.
+    TimelockNotElapsed = 8,
+    /// Not enough approvals to execute.
+    InsufficientApprovals = 9,
+    /// Threshold is invalid (0 or exceeds signer count).
+    InvalidThreshold = 10,
+    /// Signer list is empty.
+    InvalidSignerList = 11,
+    /// Proposal title or description is empty.
+    EmptyMetadata = 12,
+    /// Attempted to approve a proposal that has been cancelled.
+    ProposalCancelled = 13,
+    /// Only the proposer may cancel a proposal.
+    Unauthorized = 14,
+    /// A signer has already voted on this proposal.
+    AlreadyVoted = 15,
+    /// The proposal has reached the rejection threshold.
+    ProposalRejected = 16,
+    InvalidDisputeDecision = 17,
+    TooManySigners = 17,
+    TimelockNotExpired = 18,
+    NoPendingThreshold = 19,
 }
